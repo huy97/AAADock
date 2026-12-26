@@ -1,0 +1,4 @@
+AAADock.app/
+dist/
+dock-backup.plist
+.DS_Store
