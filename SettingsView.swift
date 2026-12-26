@@ -10,7 +10,6 @@ enum SettingsWindow {
         if window == nil {
             let new = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 760, height: 540),
                                styleMask: [.titled, .closable, .fullSizeContentView], backing: .buffered, defer: false)
-            new.title = "Cài đặt AAADock"
             new.titleVisibility = .hidden
             new.titlebarAppearsTransparent = true
             new.isMovableByWindowBackground = true
@@ -20,6 +19,7 @@ enum SettingsWindow {
             new.center()
             window = new
         }
+        window?.title = tr("AAADock Settings", tr("AAADock Settings", "Cài đặt AAADock"))
         NSApp.activate(ignoringOtherApps: true)
         window?.makeKeyAndOrderFront(nil)
     }
@@ -27,7 +27,7 @@ enum SettingsWindow {
     static func pickImage() -> String? {
         let panel = NSOpenPanel()
         panel.allowedContentTypes = [.image]
-        panel.message = "Chọn ảnh"
+        panel.message = tr("Choose an image", "Chọn ảnh")
         guard panel.runModal() == .OK, let url = panel.url else { return nil }
         return Appearance.shared.importImage(url)
     }
@@ -155,7 +155,7 @@ private struct ColorRow: View {
                             .overlay(Circle().stroke(value == color ? Palette.accent : .clear, lineWidth: 2))
                     }
                     .buttonStyle(.plain)
-                    .accessibilityLabel(String(format: "Màu #%06X", hex))
+                    .accessibilityLabel(String(format: tr("Color #%06X", "Màu #%06X"), hex))
                 }
                 ColorPicker("", selection: Binding(get: { value.color }, set: { value = RGB(NSColor($0)) }), supportsOpacity: false)
                     .labelsHidden()
@@ -187,8 +187,18 @@ private struct PillButton: View {
 
 struct SettingsView: View {
     private enum Tab: String, CaseIterable {
-        case background = "Nền", music = "Nhạc", dock = "Thanh dock", widgets = "Tiện ích"
-        case icons = "Icon", themes = "Bộ giao diện", system = "Hệ thống"
+        case background, music, dock, widgets, icons, themes, system
+        var title: String {
+            switch self {
+            case .background: return tr("Background", "Nền")
+            case .music: return tr("Music", "Nhạc")
+            case .dock: return tr("Dock", "Thanh dock")
+            case .widgets: return tr("Widgets", "Tiện ích")
+            case .icons: return tr("Icons", "Icon")
+            case .themes: return tr("Themes", "Bộ giao diện")
+            case .system: return tr("System", "Hệ thống")
+            }
+        }
     }
 
     @ObservedObject var store: DockStore
@@ -204,7 +214,7 @@ struct SettingsView: View {
         HStack(spacing: 0) {
             sidebar
             VStack(alignment: .leading, spacing: 4) {
-                Text(tab.rawValue).font(.system(size: 17, weight: .semibold)).padding(.bottom, 8)
+                Text(tab.title).font(.system(size: 17, weight: .semibold)).padding(.bottom, 8)
                 switch tab {
                 case .background: background
                 case .music: music
@@ -229,10 +239,10 @@ struct SettingsView: View {
 
     private var sidebar: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("Cài đặt AAADock").font(.system(size: 15, weight: .semibold)).padding(.horizontal, 12).padding(.bottom, 12)
+            Text(tr("AAADock Settings", "Cài đặt AAADock")).font(.system(size: 15, weight: .semibold)).padding(.horizontal, 12).padding(.bottom, 12)
             ForEach(Tab.allCases, id: \.self) { item in
                 Button { tab = item } label: {
-                    Text(item.rawValue)
+                    Text(item.title)
                         .foregroundColor(item == tab ? .white : RGB(0xc3cad3).color)
                         .padding(.horizontal, 12)
                         .frame(maxWidth: .infinity, alignment: .leading)
@@ -243,16 +253,16 @@ struct SettingsView: View {
                 .buttonStyle(.plain)
             }
             Spacer()
-            Button("Khôi phục mặc định") { confirmsReset = true }
+            Button(tr("Restore Defaults", "Khôi phục mặc định")) { confirmsReset = true }
                 .buttonStyle(.plain)
                 .font(.system(size: 13))
                 .foregroundColor(RGB(0xc3cad3).color)
                 .padding(12)
-                .confirmationDialog("Đưa mọi cài đặt về mặc định?", isPresented: $confirmsReset) {
-                    Button("Khôi phục mặc định", role: .destructive) { look.reset() }
-                    Button("Huỷ", role: .cancel) {}
+                .confirmationDialog(tr("Restore all settings to their defaults?", "Đưa mọi cài đặt về mặc định?"), isPresented: $confirmsReset) {
+                    Button(tr("Restore Defaults", "Khôi phục mặc định"), role: .destructive) { look.reset() }
+                    Button(tr("Cancel", "Huỷ"), role: .cancel) {}
                 } message: {
-                    Text("Icon riêng, app tự ghim và thứ tự app cũng về như cũ. Các bộ giao diện đã lưu vẫn giữ nguyên.")
+                    Text(tr("Custom icons, pinned apps and app order are also reset. Your saved themes are kept.", "Icon riêng, app tự ghim và thứ tự app cũng về như cũ. Các bộ giao diện đã lưu vẫn giữ nguyên."))
                 }
         }
         .padding(.horizontal, 10)
@@ -291,32 +301,32 @@ struct SettingsView: View {
         rule
         switch look.look.style {
         case .image:
-            Row(label: "Ảnh nền") {
+            Row(label: tr("Background image", "Ảnh nền")) {
                 HStack(spacing: 14) {
                     if let image = look.image(look.look.image) {
                         Image(nsImage: image).resizable().scaledToFill().frame(width: 72, height: 38)
                             .clipShape(RoundedRectangle(cornerRadius: 8))
                     }
-                    PillButton("Chọn ảnh...") {
+                    PillButton(tr("Choose Image...", "Chọn ảnh...")) {
                         if let name = SettingsWindow.pickImage() { look.look.image = name }
                     }
                 }
             }
-            Segments("Cách hiển thị", $look.look.imageFit)
-            SliderRow(label: "Làm tối ảnh", value: $look.look.imageDim, range: 0.3...0.9, percent: true)
-            SliderRow(label: "Làm mờ ảnh", value: $look.look.imageBlur, range: 0...30)
+            Segments(tr("Image fit", "Cách hiển thị"), $look.look.imageFit)
+            SliderRow(label: tr("Dim image", "Làm tối ảnh"), value: $look.look.imageDim, range: 0.3...0.9, percent: true)
+            SliderRow(label: tr("Blur image", "Làm mờ ảnh"), value: $look.look.imageBlur, range: 0...30)
         case .solid, .clear: EmptyView()
         default:
             if look.look.style != .color {
-                SliderRow(label: "Độ đậm", value: $look.look.opacity, range: 0.2...1, percent: true)
-                SliderRow(label: "Độ mờ kính", value: $look.look.blur, range: 0...60)
+                SliderRow(label: tr("Opacity", "Độ đậm"), value: $look.look.opacity, range: 0.2...1, percent: true)
+                SliderRow(label: tr("Glass blur", "Độ mờ kính"), value: $look.look.blur, range: 0...60)
             }
             if look.look.style.usesCustomColor {
-                ColorRow(label: "Màu nền", presets: [0x1f3b57, 0x1f4a43, 0x4b2347, 0x6b2a1c, 0x3a3f47, 0xe7dccb],
+                ColorRow(label: tr("Background color", "Màu nền"), presets: [0x1f3b57, 0x1f4a43, 0x4b2347, 0x6b2a1c, 0x3a3f47, 0xe7dccb],
                          value: $look.look.background)
             }
         }
-        SwitchRow("Viền sáng quanh dock", $look.look.border)
+        SwitchRow(tr("Light border around the dock", "Viền sáng quanh dock"), $look.look.border)
     }
 
     private func thumbnail(_ fill: AnyShapeStyle, floating: Bool, accent: Color? = nil, image: NSImage? = nil) -> some View {
@@ -341,51 +351,57 @@ struct SettingsView: View {
     // Nhạc
 
     @ViewBuilder private var music: some View {
-        Segments("Kiểu sóng", $look.look.wave)
-        Segments("Vị trí thẻ", $look.look.card)
+        Segments(tr("Waveform", "Kiểu sóng"), $look.look.wave)
+        Segments(tr("Card position", "Vị trí thẻ"), $look.look.card)
         rule
-        SwitchRow("Lấy màu nhấn theo ảnh bìa", $look.look.accentFollowsCover, hint: "Tắt để tự chọn màu")
+        SwitchRow(tr("Match accent color to album art", "Lấy màu nhấn theo ảnh bìa"), $look.look.accentFollowsCover, hint: tr("Turn off to pick your own color", "Tắt để tự chọn màu"))
         if !look.look.accentFollowsCover {
-            ColorRow(label: "Màu nhấn", presets: [0xffb27a, 0x7cc7ff, 0x8fe0a8, 0xff8fa8, 0xe9d66b, 0xffffff],
+            ColorRow(label: tr("Accent color", "Màu nhấn"), presets: [0xffb27a, 0x7cc7ff, 0x8fe0a8, 0xff8fa8, 0xe9d66b, 0xffffff],
                      value: $look.look.accent)
         }
         rule
-        SwitchRow("Hiện sóng trong ô nhạc nhỏ", $look.options.miniWave)
-        SwitchRow("Tự mở thẻ khi chuyển bài", $look.options.openCardOnNewTrack, hint: "Tự đóng sau 4 giây")
+        SwitchRow(tr("Show waveform in the small music tile", "Hiện sóng trong ô nhạc nhỏ"), $look.options.miniWave)
+        SwitchRow(tr("Open the card when the track changes", "Tự mở thẻ khi chuyển bài"), $look.options.openCardOnNewTrack, hint: tr("Closes after 4 seconds", "Tự đóng sau 4 giây"))
     }
 
     // Thanh dock
 
     @ViewBuilder private var dock: some View {
-        Segments("Dáng dock", $look.look.form)
-        Segments("Tự ẩn", $look.options.autoHide)
-        Segments("App đang mở", $look.look.indicator)
+        Segments(tr("Dock shape", "Dáng dock"), $look.look.form)
+        Segments(tr("Auto-hide", "Tự ẩn"), $look.options.autoHide)
+        Segments(tr("Running apps", "App đang mở"), $look.look.indicator)
         rule
-        SliderRow(label: "Cỡ icon", value: $look.options.iconSize, range: 32...64)
-        SliderRow(label: "Khoảng cách", value: $look.options.spacing, range: 4...18)
-        SliderRow(label: "Phóng to khi rê", value: $look.options.magnification, range: 1...1.6, percent: true)
+        SliderRow(label: tr("Icon size", "Cỡ icon"), value: $look.options.iconSize, range: 32...64)
+        SliderRow(label: tr("Spacing", "Khoảng cách"), value: $look.options.spacing, range: 4...18)
+        SliderRow(label: tr("Hover zoom", "Phóng to khi rê"), value: $look.options.magnification, range: 1...1.6, percent: true)
         rule
-        note("Khi bị che: có cửa sổ chạm vào dock thì dock trượt xuống. Luôn ẩn: đưa chuột xuống đáy màn hình để hiện lại.")
+        note(tr("When Covered: the dock slides away when a window touches it. Always: move the pointer to the bottom of the screen to show it.", "Khi bị che: có cửa sổ chạm vào dock thì dock trượt xuống. Luôn ẩn: đưa chuột xuống đáy màn hình để hiện lại."))
     }
 
     // Tiện ích
 
     @ViewBuilder private var widgets: some View {
-        Segments("Ô tìm kiếm", $look.options.search)
+        Segments(tr("Search box", "Ô tìm kiếm"), $look.options.search)
         rule
-        SwitchRow("Đồng hồ", $look.options.clock)
-        SwitchRow("Thứ, ngày", $look.options.date)
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 36), count: 2), spacing: 4) {
+            SwitchRow(tr("Clock", "Đồng hồ"), $look.options.clock)
+            SwitchRow(tr("Date", "Thứ, ngày"), $look.options.date)
+        }
         rule
-        SwitchRow("Pin", $look.options.battery)
-        SwitchRow("Wi-Fi", $look.options.wifi)
-        SwitchRow("Âm lượng", $look.options.volume)
-        SwitchRow("CPU và RAM", $look.options.cpu)
+        LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 36), count: 2), spacing: 4) {
+            SwitchRow(tr("Battery", "Pin"), $look.options.battery)
+            SwitchRow("Wi-Fi", $look.options.wifi)
+            SwitchRow(tr("Volume", "Âm lượng"), $look.options.volume)
+            SwitchRow(tr("CPU and RAM", "CPU và RAM"), $look.options.cpu)
+        }
         rule
-        SwitchRow("Số agent AI đang chạy", $look.options.agents)
+        SwitchRow(tr("Working AI agents", "Số agent AI đang chạy"), $look.options.agents)
         if look.options.agents {
-            SwitchRow("Theo dõi Claude", $look.options.agentClaude)
-            SwitchRow("Theo dõi Codex", $look.options.agentCodex)
-            SwitchRow("Theo dõi Cursor", $look.options.agentCursor)
+            LazyVGrid(columns: Array(repeating: GridItem(.flexible(), spacing: 36), count: 2), spacing: 4) {
+                SwitchRow(tr("Track Claude", "Theo dõi Claude"), $look.options.agentClaude)
+                SwitchRow(tr("Track Codex", "Theo dõi Codex"), $look.options.agentCodex)
+                SwitchRow(tr("Track Cursor", "Theo dõi Cursor"), $look.options.agentCursor)
+            }
         }
     }
 
@@ -415,20 +431,20 @@ struct SettingsView: View {
             let item = store.apps[index]
             Row(label: item.name) {
                 HStack(spacing: 8) {
-                    PillButton("Chọn ảnh...") {
+                    PillButton(tr("Choose Image...", "Chọn ảnh...")) {
                         if let name = SettingsWindow.pickImage() { look.options.icons[item.id] = name }
                     }
                     if look.options.icons[item.id] != nil {
-                        PillButton("Về icon gốc") { look.options.icons[item.id] = nil }
+                        PillButton(tr("Use Original Icon", "Về icon gốc")) { look.options.icons[item.id] = nil }
                     }
                 }
             }
-            Row(label: "Vị trí") {
+            Row(label: tr("Position", "Vị trí")) {
                 HStack(spacing: 8) {
-                    PillButton("Sang trái") { store.move(item.id, to: index - 1) }
-                    PillButton("Sang phải") { store.move(item.id, to: index + 1) }
+                    PillButton(tr("Move Left", "Sang trái")) { store.move(item.id, to: index - 1) }
+                    PillButton(tr("Move Right", "Sang phải")) { store.move(item.id, to: index + 1) }
                     if item.id != "com.apple.finder" {
-                        PillButton(item.isPinned ? "Bỏ ghim" : "Ghim") {
+                        PillButton(item.isPinned ? tr("Unpin", "Bỏ ghim") : tr("Pin", "Ghim")) {
                             if item.isPinned { store.unpin(item) } else { store.pin(item.url) }
                         }
                     }
@@ -436,8 +452,8 @@ struct SettingsView: View {
             }
         }
         rule
-        Segments("Hình dạng icon", $look.options.iconShape)
-        note("Kéo icon ngay trên dock để đổi chỗ, kéo vào Thùng rác để bỏ ghim. Thả app từ Finder vào dock để ghim.")
+        Segments(tr("Icon shape", "Hình dạng icon"), $look.options.iconShape)
+        note(tr("Drag icons on the dock to reorder them, or onto the Trash to unpin. Drop an app from Finder onto the dock to pin it.", "Kéo icon ngay trên dock để đổi chỗ, kéo vào Thùng rác để bỏ ghim. Thả app từ Finder vào dock để ghim."))
     }
 
     // Bộ giao diện
@@ -450,13 +466,13 @@ struct SettingsView: View {
                         VStack(spacing: 6) {
                             thumbnail(fill(theme.look), floating: theme.look.form == .floating,
                                       accent: theme.look.accent.color, image: theme.look.style == .image ? look.image(theme.look.image) : nil)
-                            Text(theme.name).font(.system(size: 13)).lineLimit(1)
+                            Text(theme.title).font(.system(size: 13)).lineLimit(1)
                         }
                     }
                     .buttonStyle(.plain)
                     .contextMenu {
                         if look.options.themes.contains(theme) {
-                            Button("Xoá bộ này") { look.options.themes.removeAll { $0.id == theme.id } }
+                            Button(tr("Delete Theme", "Xoá bộ này")) { look.options.themes.removeAll { $0.id == theme.id } }
                         }
                     }
                 }
@@ -464,14 +480,14 @@ struct SettingsView: View {
             .padding(2)
         }
         .frame(height: look.options.themes.isEmpty ? 92 : 190)
-        PillButton("Lưu giao diện hiện tại") { look.saveTheme() }.padding(.bottom, 6)
+        PillButton(tr("Save Current Look", "Lưu giao diện hiện tại")) { look.saveTheme() }.padding(.bottom, 6)
         rule
-        SwitchRow("Tự đổi theo sáng/tối của macOS", $look.options.followsSystemTheme)
+        SwitchRow(tr("Follow macOS light and dark mode", "Tự đổi theo sáng/tối của macOS"), $look.options.followsSystemTheme)
         if look.options.followsSystemTheme {
-            themePicker("Khi máy sáng", $look.options.dayTheme)
-            themePicker("Khi máy tối", $look.options.nightTheme)
+            themePicker(tr("In light mode", "Khi máy sáng"), $look.options.dayTheme)
+            themePicker(tr("In dark mode", "Khi máy tối"), $look.options.nightTheme)
         }
-        if !look.options.themes.isEmpty { note("Chuột phải vào bộ bạn đã lưu để xoá.") }
+        if !look.options.themes.isEmpty { note(tr("Right-click a saved theme to delete it.", "Chuột phải vào bộ bạn đã lưu để xoá.")) }
     }
 
     private func fill(_ look: Look) -> AnyShapeStyle {
@@ -486,7 +502,7 @@ struct SettingsView: View {
     private func themePicker(_ label: String, _ selection: Binding<String>) -> some View {
         Row(label: label) {
             Picker("", selection: selection) {
-                ForEach(look.themes) { Text($0.name).tag($0.name) }
+                ForEach(look.themes) { Text($0.title).tag($0.name) }
             }
             .labelsHidden()
             .frame(width: 200)
@@ -496,15 +512,16 @@ struct SettingsView: View {
     // Hệ thống
 
     @ViewBuilder private var system: some View {
-        Segments("Hiện dock trên", $look.options.screens)
-        Segments(label: "Khi mở Launchpad", values: [(true, "Vẫn hiện"), (false, "Ẩn đi")], selection: $look.options.aboveLaunchpad)
+        Segments(tr("Language", "Ngôn ngữ"), $look.options.language)
+        Segments(tr("Show dock on", "Hiện dock trên"), $look.options.screens)
+        Segments(label: tr("In Launchpad", "Khi mở Launchpad"), values: [(true, tr("Keep Visible", "Vẫn hiện")), (false, tr("Hide", "Ẩn đi"))], selection: $look.options.aboveLaunchpad)
         rule
-        SwitchRow("Ẩn Dock gốc của macOS", $dockHidden, hint: "Bật lại bất cứ lúc nào")
+        SwitchRow(tr("Hide the macOS Dock", "Ẩn Dock gốc của macOS"), $dockHidden, hint: tr("You can bring it back at any time", "Bật lại bất cứ lúc nào"))
             .onChange(of: dockHidden) { SystemDock.setHidden($0) }
-        SwitchRow("Mở khi đăng nhập", $loginItem)
+        SwitchRow(tr("Open at login", "Mở khi đăng nhập"), $loginItem)
             .onChange(of: loginItem) { LoginItem.set($0) }
-        SwitchRow("Không để cửa sổ bị che", $fitWindows, hint: "Tự thu cửa sổ chạm đáy màn hình lên trên dock, chỉ khi dock luôn hiện")
+        SwitchRow(tr("Keep windows clear of the dock", "Không để cửa sổ bị che"), $fitWindows, hint: tr("Shrinks windows that reach the bottom of the screen. Works only when auto-hide is off", "Tự thu cửa sổ chạm đáy màn hình lên trên dock, chỉ khi dock luôn hiện"))
             .onChange(of: fitWindows) { AccessibilityBridge.fitWindows = $0 }
-        SwitchRow("Hiện chấm đỏ thông báo", $look.options.badges, hint: "Cần quyền Accessibility")
+        SwitchRow(tr("Show notification badges", "Hiện chấm đỏ thông báo"), $look.options.badges, hint: tr("Needs Accessibility permission", "Cần quyền Accessibility"))
     }
 }

@@ -170,7 +170,7 @@ private final class AgentReader: @unchecked Sendable {
             guard let locked = modified(lock.path), locked >= started.addingTimeInterval(-5) else { return nil }
             let id = lock.deletingPathExtension().lastPathComponent
             guard let file = codexFile(id) else {
-                return Agent(id: "codex-\(id)", kind: .codex, project: "Phiên mới", state: .idle, since: locked)
+                return Agent(id: "codex-\(id)", kind: .codex, project: tr("New session", "Phiên mới"), state: .idle, since: locked)
             }
             let turn = turn(in: file, started: ["task_started"], ended: ["task_complete", "turn_aborted"])
             return Agent(id: "codex-\(id)", kind: .codex, project: codexProject(file), state: turn.state, since: turn.since)
@@ -298,8 +298,8 @@ private final class AgentReader: @unchecked Sendable {
     }
 
     private func name(_ folder: String?) -> String {
-        guard let folder else { return "Không rõ thư mục" }
-        return folder == home.path ? "Thư mục nhà" : (folder as NSString).lastPathComponent
+        guard let folder else { return tr("Unknown folder", "Không rõ thư mục") }
+        return folder == home.path ? tr("Home folder", "Thư mục nhà") : (folder as NSString).lastPathComponent
     }
 
     private static func oldestProcess(named name: String) -> Date? {
@@ -329,7 +329,8 @@ struct AgentTile: View {
 
     var body: some View {
         let count = monitor.working
-        let label = "\(count) agent đang chạy" + (monitor.waiting > 0 ? ", \(monitor.waiting) đang chờ bạn" : "")
+        let label = tr("\(count) agent\(count == 1 ? "" : "s") working", "\(count) agent đang chạy")
+            + (monitor.waiting > 0 ? tr(", \(monitor.waiting) waiting for you", ", \(monitor.waiting) đang chờ bạn") : "")
         Button(action: action) {
             HStack(spacing: 6) {
                 Image(systemName: "sparkles").font(.system(size: 13, weight: .medium))
@@ -361,11 +362,11 @@ struct AgentCard: View {
         let shown = agents.count > Self.maxRows ? Self.maxRows - 1 : agents.count
         VStack(spacing: 0) {
             if agents.isEmpty {
-                Text("Không có agent nào đang mở").font(.system(size: 13)).opacity(0.75).frame(height: 44)
+                Text(tr("No agents open", "Không có agent nào đang mở")).font(.system(size: 13)).opacity(0.75).frame(height: 44)
             }
             ForEach(agents.prefix(shown)) { row($0) }
             if agents.count > shown {
-                Text("và \(agents.count - shown) agent khác").font(.system(size: 12)).opacity(0.75).frame(height: 44)
+                Text(tr("and \(agents.count - shown) more", "và \(agents.count - shown) agent khác")).font(.system(size: 12)).opacity(0.75).frame(height: 44)
             }
         }
         .padding(.horizontal, 16)
@@ -396,16 +397,17 @@ struct AgentCard: View {
 
     private static func text(_ state: Agent.State) -> String {
         switch state {
-        case .working: return "Đang chạy"
-        case .waiting: return "Chờ bạn"
-        case .idle: return "Đang nghỉ"
+        case .working: return tr("Working", "Đang chạy")
+        case .waiting: return tr("Waiting for you", "Chờ bạn")
+        case .idle: return tr("Idle", "Đang nghỉ")
         }
     }
 
     private static func age(_ seconds: TimeInterval) -> String {
         let minutes = Int(seconds / 60)
-        if minutes < 1 { return "dưới 1 phút" }
-        if minutes < 60 { return "\(minutes) phút" }
-        return minutes < 1440 ? "\(minutes / 60) giờ" : "\(minutes / 1440) ngày"
+        if minutes < 1 { return tr("under 1 min", "dưới 1 phút") }
+        if minutes < 60 { return tr("\(minutes) min", "\(minutes) phút") }
+        return minutes < 1440 ? tr("\(minutes / 60) hr", "\(minutes / 60) giờ")
+            : tr("\(minutes / 1440) d", "\(minutes / 1440) ngày")
     }
 }

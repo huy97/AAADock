@@ -144,7 +144,7 @@ struct MusicCard: View {
         HStack(spacing: 20) {
             ArtworkView(now: now, size: 130)
                 .onTapGesture { now.openSource() }
-                .help("Mở app đang phát")
+                .help(tr("Open the playing app", "Mở app đang phát"))
             VStack(spacing: 10) {
                 HStack(spacing: 12) {
                     VStack(alignment: .leading, spacing: 2) {
@@ -170,11 +170,11 @@ struct MusicCard: View {
 
     private var controls: some View {
         HStack(spacing: 4) {
-            button("backward.end.fill", "Bài trước", size: 15) { now.send("previous") }
-            button(now.isPlaying ? "pause.fill" : "play.fill", "Phát hoặc dừng", size: 18, filled: true) {
+            button("backward.end.fill", tr("Previous", "Bài trước"), size: 15) { now.send("previous") }
+            button(now.isPlaying ? "pause.fill" : "play.fill", tr("Play or pause", "Phát hoặc dừng"), size: 18, filled: true) {
                 now.send("toggle")
             }
-            button("forward.end.fill", "Bài sau", size: 15) { now.send("next") }
+            button("forward.end.fill", tr("Next", "Bài sau"), size: 15) { now.send("next") }
         }
     }
 
@@ -233,14 +233,16 @@ struct MusicCard: View {
 
 struct ClockView: View {
     let showsDate: Bool
-    private static func formatter(_ format: String) -> DateFormatter {
+    private static func formatter(_ format: String, _ locale: String = "vi_VN") -> DateFormatter {
         let formatter = DateFormatter()
-        formatter.locale = Locale(identifier: "vi_VN")
+        formatter.locale = Locale(identifier: locale)
         formatter.dateFormat = format
         return formatter
     }
     private static let time = formatter("HH:mm")
-    private static let date = formatter("EEEEE, dd/MM")
+    private static let vietnameseDate = formatter("EEEEE, dd/MM")
+    private static let englishDate = formatter("EEE, MMM d", "en_US")
+    private static var date: DateFormatter { Language.isVietnamese ? vietnameseDate : englishDate }
 
     var body: some View {
         TimelineView(.everyMinute) { context in

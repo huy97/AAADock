@@ -1,6 +1,22 @@
 import AppKit
 import SwiftUI
 
+// MARK: - Ngôn ngữ
+
+enum Language: String, Choice {
+    case auto, en, vi
+    var name: String { ["auto": tr("Automatic", "Tự động"), "en": "English", "vi": "Tiếng Việt"][rawValue]! }
+
+    nonisolated(unsafe) static var isVietnamese = false
+    static var locale: Locale { Locale(identifier: isVietnamese ? "vi_VN" : "en_US") }
+
+    func apply() {
+        Self.isVietnamese = self == .vi || self == .auto && Locale.preferredLanguages.first?.hasPrefix("vi") == true
+    }
+}
+
+func tr(_ english: String, _ vietnamese: String) -> String { Language.isVietnamese ? vietnamese : english }
+
 // MARK: - Lựa chọn
 
 protocol Choice: CaseIterable, Hashable, Codable {
@@ -11,15 +27,15 @@ enum BackgroundStyle: String, Choice {
     case solid, darkGlass, lightGlass, tint, cover, gradient, color, clear, image
     var name: String {
         switch self {
-        case .solid: return "Đen đặc"
-        case .darkGlass: return "Kính tối"
-        case .lightGlass: return "Kính sáng"
-        case .tint: return "Kính màu"
-        case .cover: return "Theo ảnh bìa"
-        case .gradient: return "Chuyển màu"
-        case .color: return "Màu tự chọn"
-        case .clear: return "Trong suốt"
-        case .image: return "Ảnh của bạn"
+        case .solid: return tr("Solid Black", "Đen đặc")
+        case .darkGlass: return tr("Dark Glass", "Kính tối")
+        case .lightGlass: return tr("Light Glass", "Kính sáng")
+        case .tint: return tr("Tinted Glass", "Kính màu")
+        case .cover: return tr("Album Art", "Theo ảnh bìa")
+        case .gradient: return tr("Gradient", "Chuyển màu")
+        case .color: return tr("Custom Color", "Màu tự chọn")
+        case .clear: return tr("Clear", "Trong suốt")
+        case .image: return tr("Your Image", "Ảnh của bạn")
         }
     }
     var usesCustomColor: Bool { self == .tint || self == .gradient || self == .color }
@@ -27,47 +43,47 @@ enum BackgroundStyle: String, Choice {
 
 enum WaveStyle: String, Choice {
     case bars, line, dots, off
-    var name: String { ["bars": "Cột", "line": "Dải sóng", "dots": "Chấm", "off": "Tắt"][rawValue]! }
+    var name: String { ["bars": tr("Bars", "Cột"), "line": tr("Ribbon", "Dải sóng"), "dots": tr("Dots", "Chấm"), "off": tr("Off", "Tắt")][rawValue]! }
 }
 
 enum CardPosition: String, Choice {
     case left, center, right
-    var name: String { ["left": "Trái", "center": "Giữa", "right": "Phải"][rawValue]! }
+    var name: String { ["left": tr("Left", "Trái"), "center": tr("Center", "Giữa"), "right": tr("Right", "Phải")][rawValue]! }
 }
 
 enum DockForm: String, Choice {
     case notch, floating, full
-    var name: String { ["notch": "Notch", "floating": "Nổi", "full": "Tràn viền"][rawValue]! }
+    var name: String { ["notch": "Notch", "floating": tr("Floating", "Nổi"), "full": tr("Full Width", "Tràn viền")][rawValue]! }
 }
 
 enum Indicator: String, Choice {
     case dot, line, off
-    var name: String { ["dot": "Chấm", "line": "Vạch", "off": "Tắt"][rawValue]! }
+    var name: String { ["dot": tr("Dot", "Chấm"), "line": tr("Line", "Vạch"), "off": tr("Off", "Tắt")][rawValue]! }
 }
 
 enum ImageFit: String, Choice {
     case cover, stretch, tile
-    var name: String { ["cover": "Phủ kín", "stretch": "Kéo giãn", "tile": "Lặp lại"][rawValue]! }
+    var name: String { ["cover": tr("Fill", "Phủ kín"), "stretch": tr("Stretch", "Kéo giãn"), "tile": tr("Tile", "Lặp lại")][rawValue]! }
 }
 
 enum SearchStyle: String, Choice {
     case off, icon, field
-    var name: String { ["off": "Tắt", "icon": "Icon", "field": "Ô rộng"][rawValue]! }
+    var name: String { ["off": tr("Off", "Tắt"), "icon": "Icon", "field": tr("Wide Field", "Ô rộng")][rawValue]! }
 }
 
 enum IconShape: String, Choice {
     case original, square, round
-    var name: String { ["original": "Gốc", "square": "Bo vuông", "round": "Tròn"][rawValue]! }
+    var name: String { ["original": tr("Original", "Gốc"), "square": tr("Rounded", "Bo vuông"), "round": tr("Circle", "Tròn")][rawValue]! }
 }
 
 enum AutoHide: String, Choice {
     case off, covered, always
-    var name: String { ["off": "Luôn hiện", "covered": "Khi bị che", "always": "Luôn ẩn"][rawValue]! }
+    var name: String { ["off": tr("Never", "Luôn hiện"), "covered": tr("When Covered", "Khi bị che"), "always": tr("Always", "Luôn ẩn")][rawValue]! }
 }
 
 enum ScreenMode: String, Choice {
     case main, all, mouse
-    var name: String { ["main": "Chính", "all": "Tất cả", "mouse": "Theo chuột"][rawValue]! }
+    var name: String { ["main": tr("Main", "Chính"), "all": tr("All", "Tất cả"), "mouse": tr("Follow Mouse", "Theo chuột")][rawValue]! }
 }
 
 struct RGB: Codable, Hashable {
@@ -113,9 +129,21 @@ struct SavedTheme: Codable, Equatable, Identifiable {
     var name: String
     var look: Look
     var id: String { name }
+
+    /// Tên bộ có sẵn được lưu trong cài đặt nên giữ nguyên, chỉ dịch lúc hiện.
+    var title: String {
+        switch name {
+        case "Notch đen": return tr("Black Notch", name)
+        case "Kính sáng": return tr("Light Glass", name)
+        case "Hoàng hôn": return tr("Sunset", name)
+        case "Rừng đêm": return tr("Night Forest", name)
+        default: return name
+        }
+    }
 }
 
 struct Options: Codable, Equatable {
+    var language = Language.auto
     var iconSize = 46.0
     var spacing = 12.0
     var magnification = 1.2
@@ -173,13 +201,19 @@ final class Appearance: ObservableObject {
         .appendingPathComponent("AAADock", isDirectory: true)
 
     @Published var look: Look { didSet { if look != oldValue { Self.save(look, "look") } } }
-    @Published var options: Options { didSet { if options != oldValue { Self.save(options, "options") } } }
+    @Published var options: Options {
+        didSet {
+            options.language.apply()
+            if options != oldValue { Self.save(options, "options") }
+        }
+    }
     @Published private var coverColor: NSColor?
     private var images: [String: NSImage] = [:]
 
     private init() {
         look = Self.load("look", over: Look())
         options = Self.load("options", over: Options())
+        options.language.apply()
     }
 
     private static func save<T: Encodable>(_ value: T, _ key: String) {
@@ -232,8 +266,9 @@ final class Appearance: ObservableObject {
 
     func saveTheme() {
         var number = options.themes.count + 1
-        while themes.contains(where: { $0.name == "Bộ của tôi \(number)" }) { number += 1 }
-        options.themes.append(SavedTheme(name: "Bộ của tôi \(number)", look: look))
+        func name() -> String { tr("My theme \(number)", "Bộ của tôi \(number)") }
+        while themes.contains(where: { $0.name == name() }) { number += 1 }
+        options.themes.append(SavedTheme(name: name(), look: look))
     }
 
     func applySystemTheme() {

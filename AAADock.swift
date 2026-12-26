@@ -34,7 +34,7 @@ final class DockStore: ObservableObject {
 
     init() {
         reload()
-        subscription = Appearance.shared.$options.map { [$0.order, $0.pinned, $0.unpinned] }
+        subscription = Appearance.shared.$options.map { [$0.order, $0.pinned, $0.unpinned, [$0.language.rawValue]] }
             .removeDuplicates().dropFirst().receive(on: DispatchQueue.main)
             .sink { [weak self] _ in self?.reload() }
         let names = [NSWorkspace.didLaunchApplicationNotification,
@@ -84,7 +84,7 @@ final class DockStore: ObservableObject {
         }
         let trash = FileManager.default.homeDirectoryForCurrentUser.appendingPathComponent(".Trash")
         result.append(DockItem(
-            kind: .trash, id: "trash", name: "Thùng rác", url: trash,
+            kind: .trash, id: "trash", name: tr("Trash", "Thùng rác"), url: trash,
             icon: NSImage(named: NSImage.trashEmptyName) ?? NSWorkspace.shared.icon(forFile: trash.path),
             isRunning: false))
         items = result
@@ -873,13 +873,13 @@ struct DockView: View {
             .accessibilityAction { store.open(item) }
             .help(item.name)
             .contextMenu {
-                Button("Mở \(item.name)") { store.open(item) }
+                Button(tr("Open \(item.name)", "Mở \(item.name)")) { store.open(item) }
                 if item.isRunning {
-                    Button("Ẩn") { store.runningApp(item)?.hide() }
-                    Button("Thoát \(item.name)") { store.runningApp(item)?.terminate() }
+                    Button(tr("Hide", "Ẩn")) { store.runningApp(item)?.hide() }
+                    Button(tr("Quit \(item.name)", "Thoát \(item.name)")) { store.runningApp(item)?.terminate() }
                 }
                 if item.kind == .app && item.id != "com.apple.finder" {
-                    Button(item.isPinned ? "Bỏ ghim" : "Ghim vào dock") {
+                    Button(item.isPinned ? tr("Unpin", "Bỏ ghim") : tr("Pin to Dock", "Ghim vào dock")) {
                         if item.isPinned { store.unpin(item) } else { store.pin(item.url) }
                     }
                 }
@@ -898,9 +898,9 @@ struct DockView: View {
     }
 
     @ViewBuilder private var menu: some View {
-        Button("Cài đặt AAADock...") { SettingsWindow.show(store: store) }
-        Button("Tải lại danh sách") { store.reload() }
-        Button("Tắt AAADock") { NSApp.terminate(nil) }
+        Button(tr("AAADock Settings...", "Cài đặt AAADock...")) { SettingsWindow.show(store: store) }
+        Button(tr("Reload List", "Tải lại danh sách")) { store.reload() }
+        Button(tr("Quit AAADock", "Tắt AAADock")) { NSApp.terminate(nil) }
     }
 }
 

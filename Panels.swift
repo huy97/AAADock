@@ -167,7 +167,7 @@ struct SearchCard: View {
         VStack(spacing: 2) {
             HStack(spacing: 12) {
                 Image(systemName: "magnifyingglass").font(.system(size: 17, weight: .medium))
-                TextField("", text: $model.text, prompt: Text("Tìm app hoặc file").foregroundColor(look.text.opacity(0.65)))
+                TextField("", text: $model.text, prompt: Text(tr("Search apps or files", "Tìm app hoặc file")).foregroundColor(look.text.opacity(0.65)))
                     .textFieldStyle(.plain)
                     .font(.system(size: 18))
                     .focused($focused)
@@ -179,12 +179,12 @@ struct SearchCard: View {
             .background(RoundedRectangle(cornerRadius: 14).fill(look.soft))
             .padding(.bottom, 8)
             ForEach(Array(model.hits.enumerated()), id: \.element.id) { index, hit in
-                row(index, title: hit.name, note: hit.isApp ? "Ứng dụng" : "File") {
+                row(index, title: hit.name, note: hit.isApp ? tr("App", "Ứng dụng") : "File") {
                     Image(nsImage: hit.icon).resizable().frame(width: 30, height: 30)
                 } action: { model.launch(hit) }
             }
             if !model.text.trimmingCharacters(in: .whitespaces).isEmpty {
-                row(model.hits.count, title: "Tìm \"\(model.text)\" trong Finder", note: "") {
+                row(model.hits.count, title: tr("Search \"\(model.text)\" in Finder", "Tìm \"\(model.text)\" trong Finder"), note: "") {
                     Image(systemName: "magnifyingglass").frame(width: 30)
                 } action: { model.searchInFinder() }
             }
@@ -229,15 +229,15 @@ struct SearchTile: View {
         Button(action: action) {
             HStack(spacing: 9) {
                 Image(systemName: "magnifyingglass").font(.system(size: wide ? 15 : size * 0.42, weight: .medium))
-                if wide { Text("Tìm kiếm").font(.system(size: 13)).opacity(0.8) }
+                if wide { Text(tr("Search", "Tìm kiếm")).font(.system(size: 13)).opacity(0.8) }
             }
             .frame(width: wide ? DockLayout.searchFieldWidth : size, height: wide ? min(40, size) : size)
             .background(RoundedRectangle(cornerRadius: wide ? 20 : size * 0.26, style: .continuous).fill(look.soft))
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .help("Tìm kiếm")
-        .accessibilityLabel("Tìm kiếm")
+        .help(tr("Search", "Tìm kiếm"))
+        .accessibilityLabel(tr("Search", "Tìm kiếm"))
     }
 }
 
@@ -473,8 +473,8 @@ struct StatusTile: View {
             .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .help("Trạng thái máy")
-        .accessibilityLabel("Trạng thái máy")
+        .help(tr("System status", "Trạng thái máy"))
+        .accessibilityLabel(tr("System status", "Trạng thái máy"))
     }
 }
 
@@ -493,7 +493,7 @@ struct StatusCard: View {
                 case .volume: volume
                 case .cpu:
                     card(part, "CPU", percent(status.cpu),
-                         String(format: "RAM %.1f / %.0f GB", locale: Locale(identifier: "vi_VN"),
+                         String(format: "RAM %.1f / %.0f GB", locale: Language.locale,
                                 status.memory, status.totalMemory)) { bar(status.cpu) }
                 }
             }
@@ -507,20 +507,20 @@ struct StatusCard: View {
     private var battery: some View {
         let value = status.battery ?? .init(percent: 0, charging: false, minutes: -1)
         let time = value.minutes > 0
-            ? (value.minutes >= 60 ? "\(value.minutes / 60) giờ " : "") + "\(value.minutes % 60) phút" : nil
-        let note = value.charging ? (time.map { "Đầy sau khoảng \($0)" } ?? "Đang cắm sạc")
-                                  : (time.map { "Còn khoảng \($0)" } ?? "Đang dùng pin")
-        return card(.battery, "Pin", "\(value.percent)%", note) { bar(Double(value.percent) / 100) }
+            ? (value.minutes >= 60 ? "\(value.minutes / 60) \(tr("hr", "giờ")) " : "") + "\(value.minutes % 60) \(tr("min", "phút"))" : nil
+        let note = value.charging ? (time.map { tr("Full in about \($0)", "Đầy sau khoảng \($0)") } ?? tr("Plugged in", "Đang cắm sạc"))
+                                  : (time.map { tr("About \($0) left", "Còn khoảng \($0)") } ?? tr("On battery", "Đang dùng pin"))
+        return card(.battery, tr("Battery", "Pin"), "\(value.percent)%", note) { bar(Double(value.percent) / 100) }
     }
 
     private var wifi: some View {
         let level = status.signal.map { min(1, max(0.05, Double($0 + 90) / 50)) } ?? 0
-        let text = status.signal == nil ? "Tắt" : level > 0.6 ? "Tốt" : level > 0.3 ? "Vừa" : "Yếu"
-        return card(.wifi, "Wi-Fi", text, status.signal.map { "Tín hiệu \($0) dBm" } ?? "Chưa kết nối") { bar(level) }
+        let text = status.signal == nil ? tr("Off", "Tắt") : level > 0.6 ? tr("Good", "Tốt") : level > 0.3 ? tr("Fair", "Vừa") : tr("Weak", "Yếu")
+        return card(.wifi, "Wi-Fi", text, status.signal.map { tr("Signal \($0) dBm", "Tín hiệu \($0) dBm") } ?? tr("Not connected", "Chưa kết nối")) { bar(level) }
     }
 
     private var volume: some View {
-        card(.volume, "Âm lượng", status.volume.map(percent) ?? "", status.output) {
+        card(.volume, tr("Volume", "Âm lượng"), status.volume.map(percent) ?? "", status.output) {
             if let value = status.volume {
                 GeometryReader { geo in
                     bar(value)
@@ -536,11 +536,11 @@ struct StatusCard: View {
                 }
                 .frame(height: 14)
                 .accessibilityElement()
-                .accessibilityLabel("Âm lượng")
+                .accessibilityLabel(tr("Volume", "Âm lượng"))
                 .accessibilityValue(percent(value))
                 .accessibilityAdjustableAction { status.setVolume(min(1, max(0, value + ($0 == .increment ? 0.05 : -0.05)))) }
             } else {
-                Text("Loa này không cho chỉnh từ máy").font(.system(size: 12))
+                Text(tr("This output can't be adjusted from your Mac", "Loa này không cho chỉnh từ máy")).font(.system(size: 12))
             }
         }
     }

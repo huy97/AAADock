@@ -2,42 +2,45 @@
 
 # AAADock
 
-Thanh dock cho macOS, mã nguồn mở, viết bằng Swift. Ô nhạc, tìm kiếm, trạng thái máy và số agent AI đang chạy mọc ra ngay từ thanh dock.
+English | [Tiếng Việt](README.vi.md)
 
-## Có gì
+An open-source dock for macOS, written in Swift. Music, search, system status and your running AI agents open as cards that grow right out of the dock.
 
-- 9 kiểu nền (kính, chuyển màu, theo ảnh bìa, ảnh của bạn...), 3 dáng dock, lưu nhiều bộ giao diện.
-- Ô nhạc có sóng âm, thẻ điều khiển bài đang phát.
-- Ô tìm kiếm app và file.
-- Pin, Wi-Fi, âm lượng, CPU/RAM.
-- Số agent Claude Code, Codex và Cursor đang làm việc.
-- Số thông báo trên icon, kéo thả để sắp xếp và ghim, tự ẩn, nhiều màn hình, hiện trên Launchpad.
+## Features
 
-## Cài đặt
+- 9 background styles (glass, gradient, album art, your own image...), 3 dock shapes, and saved themes.
+- Music tile with a live waveform and a playback card.
+- App and file search.
+- Battery, Wi-Fi, volume, CPU and RAM.
+- A count of the Claude Code, Codex and Cursor agents currently working.
+- Notification badges, drag to reorder and pin, auto-hide, multiple displays, and a dock that stays visible over Launchpad.
+- English and Vietnamese interface. Change it in **Settings → System**.
 
-Cần macOS 13 trở lên. Mới được dùng thử trên macOS 15, máy Apple Silicon.
+## Install
 
-1. Tải file zip ở trang Releases, giải nén, kéo `AAADock.app` vào thư mục Applications.
-2. App chưa được Apple xác nhận nên lần đầu mở sẽ bị chặn. Vào **System Settings → Privacy & Security**, kéo xuống và chọn **Open Anyway**.
-3. Cấp quyền khi được hỏi:
-   - **Accessibility**: hiện số thông báo, thu cửa sổ để không bị dock che.
-   - **Screen & System Audio Recording**: vẽ sóng nhạc. Không cấp thì chỉ mất phần sóng.
+Requires macOS 13 or later. So far it has only been tested on macOS 15 with Apple Silicon.
 
-Chuột phải vào dock → **Cài đặt AAADock...** để chỉnh giao diện hoặc ẩn Dock gốc. Trước khi gỡ app, hãy tắt mục ẩn Dock gốc.
+1. Download the zip from [Releases](https://github.com/huy97/AAADock/releases), unzip it, and drag `AAADock.app` into Applications.
+2. The app isn't notarized by Apple, so macOS blocks it the first time. Open **System Settings → Privacy & Security**, scroll down and choose **Open Anyway**.
+3. Grant permissions when asked:
+   - **Accessibility**: shows notification badges and keeps windows from being covered by the dock.
+   - **Screen & System Audio Recording**: draws the music waveform. Without it, only the waveform is missing.
 
-## Tự build
+Right-click the dock and choose **AAADock Settings...** to change the look or hide the macOS Dock. Before uninstalling, turn off **Hide the macOS Dock**.
+
+## Build from source
 
 ```bash
-./build.sh                 # build và mở
-./build.sh release 0.1.0   # tạo dist/AAADock-0.1.0.zip
+./build.sh                 # build and open
+./build.sh release 0.1.0   # create dist/AAADock-0.1.0.zip
 ```
 
-Cần Xcode Command Line Tools (`xcode-select --install`).
+Requires the Xcode Command Line Tools (`xcode-select --install`).
 
-## Riêng tư
+## Privacy
 
-Mọi thứ chạy trên máy, app không gửi dữ liệu đi đâu. Âm thanh chỉ được phân tích trong bộ nhớ để vẽ sóng. File phiên của các agent chỉ được đọc để biết lúc bắt đầu và kết thúc, không hiện hay lưu nội dung chat.
+Everything runs on your Mac and the app sends no data anywhere. Audio is analyzed in memory only, to draw the waveform. Agent session files are read only to tell when work starts and ends. Chat content is never shown or stored.
 
-## Giấy phép
+## License
 
 [MIT](LICENSE)
